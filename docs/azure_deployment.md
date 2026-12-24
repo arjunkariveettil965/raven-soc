@@ -1,5 +1,13 @@
 # Azure Deployment Guide
 
+### Summary mode
+
+The dashboard requests deterministic incident summaries by default. No model installation is required. Leave VITE_ENABLE_OLLAMA unset for Azure. For optional enrichment, set VITE_ENABLE_OLLAMA=true before starting Vite or building the frontend, and run Ollama where the backend can reach it. Restart Vite or rebuild after changing the flag. The API also accepts an explicit Hybrid request. Failed enrichment falls back to rule-based analysis. Existing saved summaries retain their original mode.
+
+## Azure App Service on Linux
+
+Use the repository root as the backend application directory. Install requirements.txt with Python 3.12. The Windows collector is local only. Configure the startup command as `bash startup.sh`. For the SQLite demo use a single instance and confirm the database directory is writable and persistent across restarts. Paths outside the working directory fall back to the default. Use synthetic data only.
+
 ## Backend
 
 Run the FastAPI service with:
@@ -18,6 +26,10 @@ Recommended environment variables:
 - `RAVEN_OLLAMA_MODEL`: default model name for hybrid analysis.
 
 The API database is separate from the Streamlit demo database by default. Keep that separation in production unless you are intentionally migrating historical demo data.
+
+## Azure Static Web Apps
+
+Set the app location to frontend and the output directory to dist. Supply VITE_API_URL at build time, including /api/v1. After building, copy frontend/staticwebapp.config.json into frontend/dist/ before publishing. Set RAVEN_API_ALLOWED_ORIGINS on the backend to the exact deployed origin including https, without a path or trailing slash. Check /api/v1/health, then verify the dashboard loads incidents from that API. CORS controls browser access and does not authenticate users.
 
 ## Frontend
 
