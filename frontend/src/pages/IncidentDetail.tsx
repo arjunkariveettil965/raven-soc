@@ -100,13 +100,13 @@ export function IncidentDetail({
         {/* Right Column */}
         <div style={{ display: "flex", flexDirection: "column", gap: "1.5rem" }}>
           <Panel>
-            <PanelHeader title="AI Analyst" />
+            <PanelHeader title="Incident summary" />
             <PanelContent>
               {!aiReport ? (
                 <div style={{ textAlign: "center", padding: "1rem 0" }}>
                   <p style={{ color: "var(--text-muted)", marginBottom: "1rem" }}>No analysis available for this incident.</p>
                   <Button variant="primary" onClick={onTriggerAI} disabled={isAnalyzing}>
-                    {isAnalyzing ? "Analyzing..." : "Trigger Analysis"}
+                    {isAnalyzing ? "Analyzing..." : "Generate summary"}
                   </Button>
                 </div>
               ) : (
@@ -116,8 +116,10 @@ export function IncidentDetail({
                   
                   {analystMetadata && (
                     <div style={{ fontSize: "0.75rem", color: "var(--text-muted)", marginBottom: "1rem", padding: "0.5rem", backgroundColor: "var(--bg-main)", borderRadius: "4px" }}>
-                      <strong>Model:</strong> {analystMetadata.ModelName || "Unknown"}<br />
-                      <strong>Mode:</strong> {analystMetadata.AnalystMode || "Unknown"}
+                      {analystMetadata.AnalystMode === "ollama" && !analystMetadata.UsedFallback && (
+                        <><strong>Model:</strong> {analystMetadata.ModelName}<br /></>
+                      )}
+                      <strong>Mode:</strong> {analystMetadata.UsedFallback ? "Deterministic (fallback)" : analystMetadata.AnalystMode || "Unknown"}
                     </div>
                   )}
 

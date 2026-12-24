@@ -48,9 +48,9 @@ export function Settings({ health }: SettingsProps) {
           <PanelContent>
             <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
               <div style={{ display: "flex", justifyContent: "space-between" }}>
-                <span style={{ color: "var(--text-muted)" }}>Ollama Local AI</span>
-                <Badge variant={health?.ollama?.checked ? "normal" : "critical"}>
-                  {health?.ollama?.checked ? "Available" : "Unavailable"}
+                <span style={{ color: "var(--text-muted)" }}>Ollama (optional)</span>
+                <Badge variant={"normal"}>
+                  {health?.ollama?.checked ? "Checked" : "Not checked"}
                 </Badge>
               </div>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: "0.875rem" }}>
