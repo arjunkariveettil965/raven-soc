@@ -182,6 +182,15 @@ def test_deterministic_and_hybrid_analysis_do_not_expose_raw_model_output(client
     result = _run_selected(client)
     incident_id = result["SelectedIncident"]["IncidentID"]
 
+    def reject_model(**kwargs):
+        pytest.fail("Default incident summaries must not call Ollama")
+
+    monkeypatch.setattr(analyst_agent, "generate_structured_analysis", reject_model)
+    default = client.post(f"/api/v1/incidents/{incident_id}/analyze", json={}).json()
+    assert default["AnalystMetadata"]["AnalystMode"] == "deterministic"
+    assert default["AnalystMetadata"]["UsedFallback"] is False
+    assert default["AnalystResult"]["Summary"].strip()
+
     deterministic = client.post(
         f"/api/v1/incidents/{incident_id}/analyze",
         json={"mode": "Deterministic"},
