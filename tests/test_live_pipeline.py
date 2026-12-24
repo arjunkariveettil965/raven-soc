@@ -541,3 +541,44 @@ def test_normal_update_checkpoint_still_cannot_move_backward(tmp_path):
     update_checkpoint("System", 10, path=checkpoint_path)
 
     assert get_checkpoint("System", path=checkpoint_path) == 100
+
+
+def test_analysis_failure_retries_saved_batch(monkeypatch, tmp_path):
+    patch_common(monkeypatch)
+    path = tmp_path / "checkpoints.json"
+    update_checkpoint("System", 5, path=path)
+    positions = []
+
+    def collect(channel, after_record_id, max_events):
+        positions.append(after_record_id)
+        return raw_frame(channel, (6, 7))
+
+    def fail(events):
+        raise ValueError("temporary failure")
+
+    monkeypatch.setattr(live_pipeline, "collect_windows_events", collect)
+    with monkeypatch.context() as first:
+        first.setattr(live_pipeline, "analyze_security_events", fail)
+        failed = live_pipeline.run_live_collection(["System"], checkpoint_path=path)
+    assert failed["errors"]
+    assert failed["channel_results"]["System"]["new_checkpoint"] == 5
+    assert get_checkpoint("System", path=path) == 5
+    monkeypatch.setattr(
+        live_pipeline, "save_security_events",
+        lambda normalized_logs: {"received": 2, "inserted": 0, "duplicates_skipped": 2},
+    )
+    analyzed = []
+
+    def analyze(events):
+        if events.empty:
+            return alert_frame().iloc[:0]
+        analyzed.append(len(events))
+        return alert_frame()
+
+    monkeypatch.setattr(live_pipeline, "analyze_security_events", analyze)
+    retry = live_pipeline.run_live_collection(["System"], checkpoint_path=path)
+    assert analyzed == [2]
+    assert len(retry["alerts"]) == 1
+    assert positions == [5, 5]
+    assert not retry["errors"]
+    assert get_checkpoint("System", path=path) == 7
