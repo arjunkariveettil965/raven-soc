@@ -246,12 +246,12 @@ function App() {
     if (!selectedIncidentId) return;
     setIsAnalyzing(true);
     try {
-      const mode = health?.capabilities.hybrid_analyst ? 'Hybrid' : 'Deterministic';
+      const mode = import.meta.env.VITE_ENABLE_OLLAMA === 'true' && health?.capabilities.hybrid_analyst ? 'Hybrid' : 'Deterministic';
       const res = await ApiService.analyzeIncident(selectedIncidentId, mode);
       setAiReport(res.AnalystResult);
       setAnalystMetadata(res.AnalystMetadata ?? null);
     } catch (err) {
-      alert("AI analysis execution failed");
+      alert("Incident analysis failed");
     } finally {
       setIsAnalyzing(false);
     }
