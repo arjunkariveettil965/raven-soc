@@ -37,3 +37,7 @@ database/*.db-wal
 # IDE / editor
 .vscode/
 .idea/
+node_modules/
+.pytest_cache/
+!.env.example
+data/sample_logs/eventlog.csv

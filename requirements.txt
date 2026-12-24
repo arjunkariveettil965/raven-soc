@@ -6,4 +6,4 @@ pydantic
 pandas
 plotly
 pytest
-pywin32
+pywin32; sys_platform == "win32"

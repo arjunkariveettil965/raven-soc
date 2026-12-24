@@ -20,10 +20,21 @@ RAVEN-SOC is a local-first, AI-assisted Security Operations Center platform for 
 
 Modern security teams are overwhelmed by log volumes and individual low-context alerts. RAVEN-SOC addresses this challenge by providing a structured, multi-layer analysis pipeline that translates raw events into meaningful, actionable security incidents.
 
-The system combines a deterministic rule-based core with an intelligent AI Analyst powered by a local Small Language Model (SLM) running via Ollama. By deploying local reasoning, RAVEN-SOC offers deep context enrichment and remediation guidance while ensuring strict security boundaries and zero external data leakage.
+The system combines a deterministic rule-based core with an intelligent AI Analyst powered by a local Small Language Model (SLM) running via Ollama. Ollama is optional. When unavailable, the analyst uses rule-based summaries.
+
+### Summary mode
+
+The dashboard requests deterministic incident summaries by default. No model installation is required. Leave VITE_ENABLE_OLLAMA unset for Azure. For optional enrichment, set VITE_ENABLE_OLLAMA=true before starting Vite or building the frontend, and run Ollama where the backend can reach it. Restart Vite or rebuild after changing the flag. The API also accepts an explicit Hybrid request. Failed enrichment falls back to rule-based analysis. Existing saved summaries retain their original mode.
+
+### Release scope
+
+This feature-frozen package uses the application code from [c4c1409](https://github.com/arjunkariveettil965/raven-soc/commit/c4c140979facf9198f2b6e056bc2f27d1b08cfc7). The React Live Monitoring page plays synthetic scenarios. Its four API tests remain in the suite. The separate Windows collector requires permission to read local event logs. All response actions are simulated.
+
+The package excludes the historical SQLite database and large event log. Start the API from the project root to initialize its database. Use the scenario workflow for a self-contained demo. To run from this ZIP, extract it, open the extracted RAVEN-SOC directory and begin at installation step 2.
+
 
 ```
-Raw Event Logs (CSV/EVTX) ──> Detection Detections ──> Alert Correlation ──> Incident Context ──> AI Analyst Enrichment
+Raw Event Logs (CSV/EVTX) ──> Rule-based Detection ──> Alert Correlation ──> Incident Context ──> AI Analyst Enrichment
 ```
 
 ---
@@ -104,7 +115,7 @@ RAVEN-SOC includes an isolated, synthetic threat simulation engine. It generates
 ## ⚙️ Quick Start
 
 ### Prerequisites
-- **Python:** Version 3.10 or 3.11
+- **Python:** Tested on 3.12.10 (Windows)
 - **Node.js & npm:** For the frontend application
 - **Ollama:** Running locally (optional, required for AI Analyst Hybrid Mode)
 
@@ -149,7 +160,7 @@ python -m uvicorn backend.main:app --reload --port 8000
 #### 2. Start the React Frontend
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 *Access the SOC console at the address output by Vite (typically `http://localhost:5173`)*
@@ -170,18 +181,12 @@ To run the tests:
 python -m pytest -v
 ```
 
-### Verified Test Status
-```text
-tests/test_ai_agent.py .........................                      [ 11%]
-tests/test_attack_simulator.py .................                      [ 19%]
-tests/test_defender_agent.py ...................                      [ 28%]
-tests/test_detection_rules.py ..................                      [ 36%]
-tests/test_incident_correlation.py .............                      [ 42%]
-...
-======================= 228 passed in 14.48s =======================
+### Verification on 24 December 2026
 
-*Note: This reflects a verified project baseline rather than a permanent guarantee.*
-```
+- Python 3.12.10 on Windows. 228 passed, zero skipped. One Starlette test-client deprecation warning.
+- React production build passed with Node 24.18.0.
+- FastAPI local checks returned HTTP 200 for health, scenarios, incidents and demo status. CORS preflight accepted an explicitly configured origin and rejected an unrelated origin.
+- Live Azure hosting, Windows log access and local Ollama generation were not verified. See the [Azure App Service and Static Web Apps guide](docs/azure_deployment.md).
 
 ---
 
