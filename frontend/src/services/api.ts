@@ -519,7 +519,7 @@ export const ApiService = {
     return normalizeIncident(data);
   },
 
-  async analyzeIncident(id: string, mode: 'Deterministic' | 'Hybrid' = 'Hybrid', model?: string): Promise<any> {
+  async analyzeIncident(id: string, mode: 'Deterministic' | 'Hybrid' = 'Deterministic', model?: string): Promise<any> {
     return safeFetch<any>(`${API_BASE_URL}/incidents/${id}/analyze`, {
       method: 'POST',
       body: JSON.stringify({ mode, ollama_model: model }),
