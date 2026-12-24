@@ -155,20 +155,23 @@ def run_live_collection(
         normalized_events = normalize_windows_event_logs(raw_events)
         save_result = save_security_events(normalized_logs=normalized_events)
 
-        for channel, result in channel_results.items():
-            if result["error"] is not None or result["events_collected"] == 0:
-                continue
-            update_checkpoint(
-                channel=channel,
-                record_id=int(result["new_checkpoint"]),
-                path=checkpoint_path,
-            )
-
         try:
             alerts = analyze_security_events(normalized_events)
         except (TypeError, ValueError) as error:
-            errors.append(f"Alert analysis skipped: {error}")
+            errors.append(f"Alert analysis failed; checkpoints retained for retry: {error}")
             alerts = _empty_alerts()
+            for result in channel_results.values():
+                result["new_checkpoint"] = result["previous_checkpoint"]
+        else:
+            # Replaying saved records is safe because SQLite ignores duplicates.
+            for channel, result in channel_results.items():
+                if result["error"] is not None or result["events_collected"] == 0:
+                    continue
+                update_checkpoint(
+                    channel=channel,
+                    record_id=int(result["new_checkpoint"]),
+                    path=checkpoint_path,
+                )
 
     return {
         "channels_requested": list(channels),
